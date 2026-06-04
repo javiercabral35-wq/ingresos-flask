@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Escanear Código QR</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h2>📷 Escanear Código QR</h2>
+
+  <!-- Botón dinámico para cambiar cámara -->
+  <button type="button" id="toggleCamBtn">📷 Usar cámara trasera</button>
+
+  <!-- Cámara -->
+  <div>
+    <video id="video" width="300" height="250" autoplay></video>
+    <canvas id="canvas" hidden></canvas>
+  </div>
+
+  <!-- Formulario debajo de la cámara -->
+  <h3>Registro de Ingresos</h3>
+  <div id="mensaje"></div>
+
+  <form id="formRegistro">
+    <input type="text" id="dni" name="dni" placeholder="DNI" readonly>
+    <input type="text" id="apellido" name="apellido" placeholder="Apellido" readonly>
+    <input type="text" id="nombre" name="nombre" placeholder="Nombre" readonly>
+    <button type="submit" class="confirm">✅ Registrar</button>
+  </form>
+
+  <!-- Botón Volver siempre visible -->
+  <a href="{{ url_for('home') }}" class="btn volver">⬅️ Volver a la pantalla principal</a>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const form = document.getElementById("formRegistro");
+    const mensaje = document.getElementById("mensaje");
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+    let currentStream;
+    let usandoTrasera = false; // estado actual
+
+    // Iniciar cámara con facingMode
+    async function iniciarCamara(facingMode) {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+      }
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode }
+        });
+        video.srcObject = currentStream;
+        video.setAttribute("playsinline", true);
+        video.play();
+        requestAnimationFrame(scanQR);
+
+        // Cambiar texto del botón según cámara activa
+        if (facingMode === "user") {
+          toggleCamBtn.textContent = "📷 Usar cámara trasera";
+          usandoTrasera = false;
+        } else {
+          toggleCamBtn.textContent = "📷 Usar cámara frontal";
+          usandoTrasera = true;
+        }
+      } catch (err) {
+        mensaje.innerHTML = `<p style="color:red;">❌ Error al acceder a la cámara: ${err.message}</p>`;
+      }
+    }
+
+    // Alternar cámara al presionar el botón
+    toggleCamBtn.addEventListener("click", () => {
+      if (usandoTrasera) {
+        iniciarCamara("user"); // cambiar a frontal
+      } else {
+        iniciarCamara("environment"); // cambiar a trasera
+      }
+    });
+
+    function scanQR() {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+        if (code) {
+          mostrarDatos(code.data);
+        }
+      }
+      requestAnimationFrame(scanQR);
+    }
+
+    function mostrarDatos(decodedText) {
+      const partes = decodedText.split(";");
+      let dni, apellido, nombre;
+
+      if (partes.length === 3 && partes[0].trim().length === 8) {
+        dni = partes[0].trim();
+        apellido = partes[1].trim();
+        nombre = partes[2].trim();
+      } else if (partes.length === 3 && partes[2].trim().length === 8) {
+        apellido = partes[0].trim();
+        nombre = partes[1].trim();
+        dni = partes[2].trim();
+      } else {
+        mensaje.innerHTML = `<p style="color:red;">❌ Formato de QR inválido</p>`;
+        return;
+      }
+
+      document.getElementById("dni").value = dni;
+      document.getElementById("apellido").value = apellido;
+      document.getElementById("nombre").value = nombre;
+      mensaje.innerHTML = `<p style="color:blue;">✅ Datos detectados, presione Registrar</p>`;
+    }
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const dni = document.getElementById("dni").value;
+      const apellido = document.getElementById("apellido").value;
+      const nombre = document.getElementById("nombre").value;
+
+      fetch("/registrar", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `dni=${dni}&apellido=${apellido}&nombre=${nombre}&origen=qr&confirmar=1`
+      })
+      .then(res => res.text())
+      .then(data => {
+        mensaje.innerHTML = `<p style="color:green;">${data}</p>`;
+        document.getElementById("dni").value = "";
+        document.getElementById("apellido").value = "";
+        document.getElementById("nombre").value = "";
+      })
+      .catch(err => {
+        mensaje.innerHTML = `<p style="color:red;">❌ Error al registrar</p>`;
+      });
+    });
+
+    // Al cargar, iniciar con cámara frontal
+    iniciarCamara("user");
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+

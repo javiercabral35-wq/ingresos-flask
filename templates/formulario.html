@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Ingresos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>📝 Registro de Ingresos</h1>
+
+    {% if mensaje %}
+        <p style="
+            {% if tipo == 'dni_invalido' or tipo == 'dni_no_autorizado' %}color:red;
+            {% elif tipo == 'valido' %}color:blue;
+            {% else %}color:green;{% endif %}
+            font-weight:bold;">
+            {{ mensaje }}
+        </p>
+    {% endif %}
+
+    <!-- Formulario principal -->
+    <form method="POST" action="/registrar">
+        <input type="text" name="dni" id="dni" placeholder="DNI" value="{{ dni or '' }}" required>
+        <button type="submit" id="btnRegistrar" class="btn confirm">📥 Registrar</button>
+    </form>
+
+    <!-- Mostrar datos si el DNI es válido -->
+    {% if apellido and nombre %}
+        <div>
+            <p><strong>Apellido:</strong> {{ apellido }}</p>
+            <p><strong>Nombre:</strong> {{ nombre }}</p>
+        </div>
+        <form method="POST" action="/registrar">
+            <input type="hidden" name="dni" value="{{ dni }}">
+            <input type="hidden" name="apellido" value="{{ apellido }}">
+            <input type="hidden" name="nombre" value="{{ nombre }}">
+            <input type="hidden" name="confirmar" value="1">
+            <button type="submit" class="btn confirm">✅ Confirmar Registro</button>
+        </form>
+    {% endif %}
+
+    <!-- Botón Volver siempre visible -->
+    <a href="{{ url_for('home') }}" class="btn volver">⬅️ Volver a la pantalla principal</a>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Siempre enfocar el campo DNI al cargar
+            document.getElementById('dni').focus();
+
+            // Si el tipo es "dni_no_autorizado"
+            {% if tipo == 'dni_no_autorizado' %}
+                let btn = document.getElementById('btnRegistrar');
+                btn.focus();
+
+                btn.addEventListener('click', function(e) {
+                    let currentDni = document.getElementById('dni').value;
+                    // Solo redirigir si el DNI sigue siendo el mismo no autorizado
+                    if (currentDni === "{{ dni }}") {
+                        e.preventDefault(); // evitar que envíe el formulario
+                        window.location.href = "https://forms.gle/qhJhPsNN7ZBT38vH9";
+                    }
+                    // Si el DNI cambió, se deja enviar normalmente al backend
+                });
+            {% endif %}
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pantalla Principal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Pantalla Principal</h1>
+    <p>Bienvenido al sistema de ingresos 🎉</p>
+
+    <!-- Botón para registrar -->
+    <a href="/formulario" class="btn confirm">➕ Registrar nuevo ingreso</a>
+
+    <!-- Botón de administración -->
+    <a href="/admin" class="btn">⚙️ Administración</a>
+</body>
+</html>

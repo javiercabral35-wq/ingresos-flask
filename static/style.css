@@ -1,0 +1,71 @@
+/* Estilo global para todas las páginas */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    text-align: center;
+    padding: 40px;
+    margin: 0;
+}
+
+h1 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+p {
+    font-size: 16px;
+    color: #555;
+}
+
+/* Inputs compactos */
+input {
+    display: block;
+    margin: 10px auto;
+    padding: 10px;
+    width: 250px;   /* más corto para móvil */
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Botones uniformes */
+button, a.btn {
+    display: block;
+    margin: 15px auto;
+    padding: 12px 20px;
+    width: 250px;   /* igual que inputs */
+    background-color: #4F81BD;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover, a.btn:hover {
+    background-color: #365f91;
+}
+
+/* Botón verde para confirmar */
+.confirm {
+    background-color: #27ae60;
+}
+.confirm:hover {
+    background-color: #1e8449;
+}
+
+/* Botón gris para volver */
+.volver {
+    background-color: #7f8c8d;
+}
+.volver:hover {
+    background-color: #606060;
+}
+
+/* Botón rojo para cerrar sesión */
+.logout {
+    background-color: #e74c3c;
+}
+.logout:hover {
+    background-color: #c0392b;
+}

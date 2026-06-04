@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Sistema</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 {
+            color: #333;
+        }
+        .links {
+            margin-top: 30px;
+        }
+        a {
+            display: block;
+            margin: 15px auto;
+            padding: 12px 20px;
+            width: 300px;
+            background-color: #4F81BD;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        a:hover {
+            background-color: #365f91;
+        }
+        .logout {
+            background-color: #e74c3c;
+        }
+        .logout:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <h1>Panel de Usuario Sistema</h1>
+    <p>Accede directamente a las hojas de Google:</p>
+
+    <div class="links">
+        <a href="https://docs.google.com/spreadsheets/d/1sc8JOn4nzesneuVH_N9_wInb7PSQ9poDB8U8Q_5EMFU/edit?gid=0#gid=0" target="_blank">
+            📋 Hoja de Usuarios
+        </a>
+        <a href="https://docs.google.com/spreadsheets/d/1VxfHq2qxgjNLibF6DWEoJWrX3Rjt2skf1jv-EwySyGI/edit?gid=754741977#gid=754741977" target="_blank">
+            👤 Hoja de Personal
+        </a>
+        <a href="https://docs.google.com/spreadsheets/d/1Og5OeONhLNwZbVSwwDCbo2t1bfAuJl14h8FSPdPR1kA/edit?gid=0#gid=0" target="_blank">
+            📊 Hoja de Ingresos
+        </a>
+
+        <!-- Botón de cerrar sesión -->
+        <a href="{{ url_for('logout') }}" class="logout">🔒 Cerrar sesión</a>
+    </div>
+</body>
+</html>
+

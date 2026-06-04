@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Panel de Administración</h1>
+
+    {% if not session.get('admin_logged_in') %}
+        <!-- Mensaje de error -->
+        {% if mensaje %}
+            <p style="color: red; font-weight: bold;">❌ {{ mensaje }}</p>
+        {% endif %}
+
+        <!-- Login -->
+        <form method="POST" action="/admin_login">
+            <input type="text" name="usuario" placeholder="Usuario" required>
+            <input type="password" name="password" id="password" placeholder="Contraseña" required>
+            <button type="submit">Ingresar</button>
+        </form>
+
+        <!-- Botón Regresar -->
+        <a href="{{ url_for('home') }}" class="btn volver">⬅️ Regresar</a>
+
+    {% else %}
+        <!-- Opciones del administrador -->
+        <a href="/qr" class="btn">📷 Registrar por Código QR</a>
+
+        <h3>📥 Descargar registros</h3>
+        <form method="POST" action="/descargar">
+            <input type="date" name="fecha_desde" placeholder="Desde">
+            <input type="date" name="fecha_hasta" placeholder="Hasta">
+            <input type="text" name="dni" placeholder="DNI (Opcional)">
+            <button type="submit" class="confirm">Descargar Excel</button>
+        </form>
+
+        <!-- Botón Cerrar sesión -->
+        <a href="{{ url_for('logout') }}" class="btn logout">🔒 Cerrar sesión</a>
+    {% endif %}
+
+    <script>
+        // Mostrar/ocultar contraseña
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password');
+            if (passwordInput) {
+                passwordInput.insertAdjacentHTML('afterend',
+                    '<button type="button" id="togglePassword" class="btn volver">👁️ Mostrar/Ocultar</button>'
+                );
+                const togglePassword = document.getElementById('togglePassword');
+                togglePassword.addEventListener('click', function () {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    this.textContent = type === 'password' ? '👁️ Mostrar' : '🙈 Ocultar';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
