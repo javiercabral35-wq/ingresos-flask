@@ -5,6 +5,7 @@ from datetime import datetime
 import io
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
+import os, json   # 👉 agregado
 
 app = Flask(__name__)
 app.secret_key = "clave_secreta_segura"  # Necesario para manejar sesiones
@@ -13,13 +14,17 @@ app.secret_key = "clave_secreta_segura"  # Necesario para manejar sesiones
 scope = ["https://spreadsheets.google.com/feeds",
          "https://www.googleapis.com/auth/drive"]
 
-creds = ServiceAccountCredentials.from_json_keyfile_name("credenciales.json", scope)
+# 👉 Leer credenciales desde variable de entorno en Render
+credenciales_json = os.environ.get("GOOGLE_CREDENTIALS")
+credenciales_dict = json.loads(credenciales_json)
+
+creds = ServiceAccountCredentials.from_json_keyfile_dict(credenciales_dict, scope)
 client = gspread.authorize(creds)
 
 # Abrir las hojas por ID
 sheet_ingresos = client.open_by_key("1Og5OeONhLNwZbVSwwDCbo2t1bfAuJl14h8FSPdPR1kA").worksheet("Ingresos")
 sheet_personal = client.open_by_key("1VxfHq2qxgjNLibF6DWEoJWrX3Rjt2skf1jv-EwySyGI").worksheet("Hoja1")
-sheet_usuarios = client.open_by_key("1sc8JOn4nzesneuVH_N9_wInb7PSQ9poDB8U8Q_5EMFU").worksheet("Usuarios")  # 👉 corregido
+sheet_usuarios = client.open_by_key("1sc8JOn4nzesneuVH_N9_wInb7PSQ9poDB8U8Q_5EMFU").worksheet("Usuarios")
 
 # 👉 Función para validar usuario
 def validar_usuario(usuario, password):
@@ -203,6 +208,7 @@ def descargar():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
