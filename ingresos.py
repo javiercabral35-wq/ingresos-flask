@@ -2,10 +2,11 @@ from flask import Flask, render_template, request, redirect, url_for, session, s
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
+import pytz
 import io
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
-import os, json   # 👉 agregado
+import os, json
 
 app = Flask(__name__)
 app.secret_key = "clave_secreta_segura"  # Necesario para manejar sesiones
@@ -81,9 +82,11 @@ def registrar():
     if not confirmar and origen != "qr":
         return render_template("formulario.html", dni=dni, apellido=apellido, nombre=nombre, tipo="valido", mensaje="✅ DNI válido, confirme el registro")
 
-    # 👉 Guardar en la hoja de ingresos con fecha y hora
-    fecha = datetime.now().strftime("%Y-%m-%d")
-    hora = datetime.now().strftime("%H:%M:%S")
+    # 👉 Guardar en la hoja de ingresos con fecha y hora ajustada a Argentina
+    argentina_tz = pytz.timezone("America/Argentina/Buenos_Aires")
+    ahora = datetime.now(argentina_tz)
+    fecha = ahora.strftime("%Y-%m-%d")
+    hora = ahora.strftime("%H:%M:%S")
 
     sheet_ingresos.append_row([dni, apellido, nombre, fecha, hora])
 
