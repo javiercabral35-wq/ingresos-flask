@@ -5,4 +5,4 @@ openpyxl==3.1.5
 gunicorn==21.2.0
 google-auth==2.53.0
 httplib2==0.31.2
-
+pytz==2026.2
